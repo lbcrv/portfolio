@@ -1,0 +1,26 @@
+---
+// Contour lines from the banner, running the full width of the page. The first
+// one can also hide whatever is behind it, like a nearer hill would.
+import { slope, slopeView } from '../lib/landscape';
+
+interface Props {
+  lines: { contour: number; shift?: number; opacity: number }[];
+  /** Units of page colour to fill below the first line. */
+  cover?: number;
+}
+
+const { lines, cover } = Astro.props;
+const paths = slope(lines);
+---
+
+<svg class="slope" viewBox={`0 0 ${slopeView.width} ${slopeView.height}`} fill="none" aria-hidden="true">
+  {cover && <path class="cover" d={`${paths[0]}V${cover}H0z`} />}
+  {paths.map((d, i) => <path d={d} stroke-opacity={lines[i].opacity} />)}
+</svg>
+
+<style>
+  .slope { display: block; width: 100%; height: auto; overflow: visible; pointer-events: none; }
+  path { stroke: #eeeef2; stroke-width: 1px; vector-effect: non-scaling-stroke; }
+  .cover { fill: var(--bg); stroke: none; }
+  @media (min-width: 1800px) { path { stroke-width: 1.25px; } }
+</style>

@@ -5,9 +5,7 @@
   --line: rgb(255 255 255 / 0.1);
   --sans: 'Geist Variable', 'Geist Fallback', 'Helvetica Neue', Arial, sans-serif;
   --mono: 'Geist Mono Variable', ui-monospace, Consolas, monospace;
-  /* content stops growing at 1600px; the landscapes never do */
-  --gutter: max(clamp(20px, 4.4vw, 72px), (100vw - 1600px) / 2);
-  --section: clamp(128px, 17vw, 260px);
+  --gutter: clamp(20px, 4.4vw, 152px);
   color-scheme: dark;
 }
 
@@ -36,12 +34,8 @@ a:hover { text-decoration-color: currentColor; }
 .skip { position: absolute; z-index: 3; top: 12px; left: var(--gutter); padding: 10px 14px; background: var(--fg); color: var(--bg); transform: translateY(-200%); }
 .skip:focus { transform: none; }
 
-[data-reveal] { transition: opacity 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1); }
-.is-waiting { opacity: 0; transform: translateY(18px); }
-
 [data-paused] [data-landscape] *, [data-paused] [data-landscape] ::before,
 [data-offscreen] *, [data-offscreen] ::before { animation-play-state: paused !important; }
 
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; } }
-@media print { .is-waiting { opacity: 1; transform: none; } }

@@ -24,38 +24,26 @@ import { site } from '../data/site';
           I study Computer Engineering and build web applications. The backend, and the servers it runs
           on, are the parts I enjoy most.
         </p>
-        <p class="links"><a href="#work">See my work</a><a href="#contact">Get in touch</a></p>
+        <p class="links"><a href="#work">See Invictus Legal</a><a href="#contact">Write to me</a></p>
       </div>
     </section>
 
-    <section id="work" class="section" aria-labelledby="work-h">
-      <h2 id="work-h" class="heading" data-reveal>Selected work</h2>
-      <CaseStudy />
-    </section>
+    <CaseStudy />
 
-    <section id="about" class="section about" aria-labelledby="about-h">
-      <h2 id="about-h" class="heading" data-reveal>About</h2>
-      <div>
-        <p class="lede" data-reveal>
-          I’m Luis Enrique Bustamante, a Computer Engineering student in Tegucigalpa, Honduras. I like
-          knowing how things work, all the way down.
-        </p>
-        <p class="body" data-reveal>
-          Computer hardware interests me as much as backend engineering and web development. To me they’re
-          the same subject seen from different heights.
-        </p>
-        <p class="body" data-reveal>
-          I’m open to internships and junior developer positions, in any industry.
-        </p>
-      </div>
+    <section id="about" class="about" aria-label="About">
+      <p>
+        I’m Luis Enrique Bustamante. I study Computer Engineering in Tegucigalpa, and I like finding out how
+        systems work, from the hardware up to the browser.
+      </p>
+      <p>I’m open to internships and junior developer positions, in any industry.</p>
     </section>
   </main>
 
   <footer id="contact" aria-labelledby="contact-h">
     <Landscape variant="footer" />
     <div class="closing">
-      <h2 id="contact-h" data-reveal>Let’s talk.</h2>
-      <ul data-reveal>
+      <h2 id="contact-h">Let’s talk.</h2>
+      <ul>
         <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
         <li><a href={site.github}>github.com/lbcrv</a></li>
       </ul>
@@ -78,42 +66,34 @@ import { site } from '../data/site';
   h1 {
     margin-left: -0.055em;
     font-size: clamp(3.4rem, min(8.4vw, 15.5svh), 10.5rem); font-weight: 600;
-    line-height: 0.95; letter-spacing: -0.06em;
+    line-height: 0.95; letter-spacing: -0.045em;
   }
   .role { margin-top: 0.42em; font-size: clamp(1.375rem, min(2.7vw, 5svh), 3.25rem); line-height: 1.15; letter-spacing: -0.035em; color: #aaaab0; }
   .place {
     margin-top: clamp(16px, 1.7vw, 28px);
-    font: 400 clamp(0.75rem, 0.95vw, 1rem)/1.4 var(--mono); letter-spacing: 0.3em; text-transform: uppercase; color: var(--muted);
+    font-size: clamp(0.8125rem, 1.15vw, 1.25rem); line-height: 1.4; letter-spacing: 0.26em; text-transform: uppercase; color: var(--muted);
   }
   .about-me { margin-top: clamp(24px, 4svh, 48px); max-width: 43ch; color: var(--muted); text-wrap: pretty; }
   .links { display: flex; gap: 28px; margin-top: 14px; }
   .links a { padding: 8px 0; }
 
-  /* ---- sections ---- */
-  .section { padding: var(--section) var(--gutter) 0; }
-  .heading { font-size: 0.9375rem; font-weight: 400; line-height: 1.6; color: var(--muted); }
-  #work { padding-top: clamp(80px, 9vw, 150px); }
-  #work .heading { margin-bottom: clamp(20px, 2.4vw, 36px); }
-
-  .about { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 32px; }
-  .about .heading { grid-column: 1 / 5; }
-  .about > div { grid-column: 5 / -1; }
-  .lede { max-width: 25ch; font-size: clamp(1.875rem, 4.2vw, 4.25rem); line-height: 1.14; letter-spacing: -0.04em; text-wrap: pretty; }
-  .body { max-width: 44ch; font-size: clamp(1.0625rem, 1.25vw, 1.25rem); color: var(--muted); }
-  .lede + .body { margin-top: clamp(32px, 3.4vw, 52px); }
-  .body + .body { margin-top: 1em; color: var(--fg); }
+  /* ---- about ---- */
+  .about { padding: clamp(80px, 6vw, 120px) var(--gutter) 0; }
+  @media (min-width: 1000px) { .about { margin-left: 44%; padding-left: 0; } }
+  .about p { max-width: 36ch; font-size: clamp(1.375rem, 2.2vw, 2.5rem); line-height: 1.32; letter-spacing: -0.025em; text-wrap: pretty; }
+  .about p + p { margin-top: 0.9em; }
 
   /* ---- contact ---- */
   footer {
     --scene-h: 620px;
     position: relative; display: flex; flex-direction: column;
-    min-height: max(100svh, 700px); margin-top: calc(var(--section) * 0.5);
-    padding: calc(var(--section) * 0.5) var(--gutter) 0;
+    min-height: clamp(600px, 84svh, 60vw + 420px);
+    padding: clamp(110px, 12vw, 200px) var(--gutter) 0;
   }
   .closing { position: relative; }
   footer h2 {
     margin-left: -0.05em;
-    font-size: clamp(4rem, 14vw, 15rem); font-weight: 600; line-height: 0.92; letter-spacing: -0.045em;
+    font-size: clamp(2.5rem, 5.6vw, 6rem); font-weight: 600; line-height: 1; letter-spacing: -0.04em;
   }
   footer ul { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 44px; margin-top: clamp(28px, 3.4vw, 56px); font-size: clamp(1.0625rem, 1.5vw, 1.5rem); letter-spacing: -0.02em; }
   footer li a { display: inline-block; padding: 8px 0; }
@@ -124,8 +104,4 @@ import { site } from '../data/site';
   button { font: inherit; color: inherit; background: none; border: 0; padding: 10px 0; cursor: pointer; transition: color 0.25s; }
   button:hover { color: var(--fg); }
 
-  @media (max-width: 1000px) {
-    .about { display: block; }
-    .about .heading { margin-bottom: 24px; }
-  }
 </style>

@@ -1,107 +1,130 @@
 ---
-const url = 'https://invictuslegalhn.com';
+import Slope from './Slope.astro';
 
-const facts = [
-  ['Role', 'Full-stack developer'],
-  ['Status', 'In production'],
-  ['Location', 'Honduras'],
+// Top to bottom is also how the app is stacked: what people see first, what runs it last.
+const layers = [
+  {
+    title: 'Two interfaces',
+    text: 'I build the screens clients use and the ones the team answers them from.',
+    stack: 'Next.js, React, JavaScript, Tailwind CSS',
+  },
+  { title: 'Documents', text: 'Clients and the team share files here, and I control who can open each one.' },
+  { title: 'Subscriptions and payments', text: 'I connected the monthly plans to the payment provider that charges them.' },
+  { title: 'Accounts and permissions', text: 'I set up sign-in, and what each kind of account can see and do.' },
+  {
+    title: 'Database',
+    text: 'I design the tables for accounts, messages, documents and subscriptions.',
+    stack: 'PostgreSQL, Supabase',
+  },
+  { title: 'Servers', text: 'I package the app, deploy it and keep it online.', stack: 'Docker, Fly.io, Cloudflare' },
 ];
 
-const areas = [
-  ['Authentication and authorization', 'Two kinds of accounts share one app, so every screen starts from the same question: who is asking?'],
-  ['Workflows with two sides', 'The person who makes a request and the person who handles it need different views of the same thing, and both have to agree.'],
-  ['Document management', 'Private files, uploaded by one person and shared only with the right ones.'],
-  ['Subscriptions and payments', 'Monthly plans, and a payment provider whose version of events has to match ours.'],
-  ['Database design', 'The PostgreSQL model underneath: people, conversations, files and subscriptions.'],
-  ['Deployment and infrastructure', 'Docker to package it, Fly.io to run it, Cloudflare in front. I also look after it once it’s live.'],
-];
+// The hero's hills open up: the same contours, further and further apart.
+const opening = [0, 9, 21, 37, 59, 90, 133].map((shift, i) => ({ contour: i, shift, opacity: 0.8 - i * 0.075 }));
+
+// Each layer rests on its own ridge. The ridges get denser on the way down, so the
+// last one is a hillside again.
+const ridges = [[0, 2], [3, 4], [7, 7], [11, 11], [15, 16], [19, 24]].map(([first, count]) =>
+  Array.from({ length: count }, (_, i) => ({
+    contour: first + i,
+    opacity: Number((i === 0 ? 0.75 : 0.13 + 0.3 / (1 + i * 0.3)).toFixed(2)),
+  })),
+);
 ---
 
-<article id="projects" aria-labelledby="invictus">
-  <h3 id="invictus" data-reveal>Invictus Legal</h3>
+<section id="work" aria-labelledby="work-h">
+  <div class="opening"><Slope lines={opening} cover={420} /></div>
 
-  <div class="opening">
-    <p class="lede" data-reveal>
-      A web app with accounts, messaging, file sharing and monthly billing, made for a legal services
-      company. I build it and maintain it, from the database to the deploy.
-    </p>
-    <dl data-reveal>
-      {facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
-      <div><dt>Website</dt><dd><a href={url}>invictuslegalhn.com</a></dd></div>
-    </dl>
-  </div>
-
-  <div class="row">
-    <h4 class="label" data-reveal>The engineering</h4>
-    <ul class="areas">
-      {areas.map(([title, text]) => (
-        <li data-reveal>
-          <h5>{title}</h5>
-          <p>{text}</p>
-        </li>
-      ))}
-    </ul>
-  </div>
-
-  <div class="row">
-    <h4 class="label" data-reveal>Built with</h4>
-    <div data-reveal>
-      <p class="stack">
-        Next.js, React, JavaScript, Tailwind CSS, Supabase, PostgreSQL, Docker, Fly.io and Cloudflare.
+  <div class="intro">
+    <h2 id="work-h">Invictus Legal</h2>
+    <div>
+      <p>
+        I build and maintain the web app behind a legal services company in Honduras. Its clients follow
+        their cases there, message the team and share documents.
       </p>
-      <p class="note">
-        The app is private, so the link opens its access page and the source code isn’t public.
+      <p class="aside">
+        I’m its full-stack developer. The app is in production at{' '}
+        <a href="https://invictuslegalhn.com">invictuslegalhn.com</a>, and it’s private, so the link opens on
+        an access page.
       </p>
     </div>
   </div>
-</article>
+
+  <ol id="projects">
+    {layers.map(({ title, text, stack }, i) => (
+      <li>
+        <div class="layer">
+          <h3>{title}</h3>
+          <p>{text}</p>
+          {stack && <p class="stack">{stack}</p>}
+        </div>
+        <Slope lines={ridges[i]} />
+      </li>
+    ))}
+  </ol>
+</section>
 
 <style>
-  h3 {
-    margin-left: -0.04em;
-    font-size: clamp(2.25rem, 4.6vw, 4.5rem); font-weight: 500;
-    line-height: 1; letter-spacing: -0.05em;
-  }
-  .opening, .row { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 32px; }
-  .opening { margin-top: clamp(28px, 3vw, 48px); align-items: start; }
-  .lede {
-    grid-column: 1 / 8; max-width: 34ch; color: var(--muted);
-    font-size: clamp(1.3125rem, 1.9vw, 1.875rem); line-height: 1.35; letter-spacing: -0.025em; text-wrap: pretty;
-  }
-  dl { grid-column: 9 / -1; font-size: 0.9375rem; }
-  dl div {
-    display: flex; justify-content: space-between; gap: 24px;
-    padding: 14px 0; border-bottom: 1px solid var(--line);
-  }
-  dl div:first-child { border-top: 1px solid var(--line); }
-  dt { color: var(--muted); }
-  dd { text-align: right; }
+  section { position: relative; z-index: 1; overflow-x: clip; }
 
-  .row { margin-top: clamp(72px, 8vw, 120px); }
-  .row > :first-child { grid-column: 1 / 5; }
-  .row > :last-child { grid-column: 5 / -1; }
-  .label { align-self: start; font-size: 0.9375rem; font-weight: 400; color: var(--muted); }
+  /* Starts over the bottom of the hero, so the page has no seam there. */
+  .opening { position: absolute; inset: 0 0 auto; width: 250%; margin-top: -18%; }
+  .intro { position: relative; padding: calc(26.7% + 40px) var(--gutter) 0; }
+  h2 { font-size: clamp(2.5rem, 5.6vw, 6rem); font-weight: 600; line-height: 1; letter-spacing: -0.04em; margin-left: -0.04em; }
+  .intro p { margin-top: 24px; max-width: 33ch; font-size: clamp(1.25rem, 1.65vw, 1.875rem); line-height: 1.4; letter-spacing: -0.015em; }
+  .intro .aside { max-width: 46ch; margin-top: 20px; font-size: 1rem; line-height: 1.6; letter-spacing: 0; color: var(--muted); }
 
-  .label:has(+ .areas) { position: sticky; top: 40px; }
+  .layer { position: relative; padding: 0 var(--gutter); }
+  h3 { font-size: clamp(1.375rem, 1.9vw, 2rem); font-weight: 500; line-height: 1.2; letter-spacing: -0.025em; }
+  .layer p { margin-top: 8px; max-width: 22rem; color: var(--muted); }
+  .layer .stack { font: 400 0.8125rem/1.6 var(--mono); color: #d2d2d7; }
 
-  .areas { list-style: none; }
-  .areas li {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 8px 32px; align-items: baseline;
-    padding: clamp(22px, 2.4vw, 34px) 0; border-top: 1px solid var(--line);
+  /* Every text stands on its own ridge and starts right under the one above.
+     --on: height of the ridge where its text stands (0 top, 1 bottom).
+     --under: height of the ridge's lowest contour where the next text begins.
+     Both are read off the contours, over the width of the text. --s is the height of
+     the drawing relative to the page.
+
+     Narrow screens look at a 40% wide window of the drawing, starting at --from. */
+  ol { list-style: none; margin-top: 72px; --zoom: 2.5; --s: calc(14.0625% * var(--zoom)); }
+  li { margin-bottom: calc((var(--under) - 1) * var(--s)); }
+  li + li { margin-top: 48px; }
+  li > :global(.slope) {
+    width: calc(100% * var(--zoom)); margin-left: calc(var(--from) * -100% * var(--zoom));
+    margin-top: calc(22px - var(--on) * var(--s));
   }
-  .areas li:last-child { border-bottom: 1px solid var(--line); }
-  h5 { font-size: clamp(1.1875rem, 1.6vw, 1.5rem); font-weight: 500; line-height: 1.25; letter-spacing: -0.025em; text-wrap: balance; }
-  .areas p { color: var(--muted); max-width: 46ch; }
+  li:nth-child(1) { --from: 0; --on: 0; --under: 0.43; }
+  li:nth-child(2) { --from: 0.1; --on: 0.04; --under: 0.52; }
+  li:nth-child(3) { --from: 0.2; --on: 0.09; --under: 0.69; }
+  li:nth-child(4) { --from: 0.3; --on: 0.32; --under: 0.86; }
+  li:nth-child(5) { --from: 0.4; --on: 0.36; --under: 0.98; }
+  li:nth-child(6) { --from: 0.5; --on: 0.36; --under: 1.19; }
 
-  .stack { font-size: clamp(1.375rem, 2.2vw, 2.125rem); line-height: 1.35; letter-spacing: -0.025em; max-width: 32ch; text-wrap: pretty; }
-  .note { margin-top: 32px; max-width: 52ch; color: var(--muted); font-size: 0.9375rem; }
+  /* With room to spare, the whole slope is visible and the texts walk down it. */
+  @media (min-width: 1000px) {
+    .opening { width: 100%; margin-top: -15%; }
+    .intro { display: grid; grid-template-columns: 44fr 56fr; padding: calc(3.4% + 72px) 0 0; }
+    h2 { padding-left: var(--gutter); }
+    .intro div { padding: 6vw var(--gutter) 0 0; }
+    .intro p:first-child { margin-top: 0; }
 
-  @media (max-width: 1000px) {
-    .opening, .row { display: block; }
-    .lede { max-width: 30ch; }
-    dl { margin-top: 48px; }
-    .label { margin-bottom: 24px; }
-    .label:has(+ .areas) { position: static; }
+    ol { margin-top: 24px; --zoom: 1; }
+    li + li { margin-top: 60px; }
+    .layer { width: fit-content; padding: 0; margin-left: var(--x); }
+    li:nth-child(n) { --from: 0; }
+    li:nth-child(1) { --x: var(--gutter); --on: 0; --under: 0.49; }
+    li:nth-child(2) { --x: 14%; --on: 0.07; --under: 0.68; }
+    li:nth-child(3) { --x: 24%; --on: 0.25; --under: 0.73; }
+    li:nth-child(4) { --x: 34%; --on: 0.33; --under: 0.86; }
+    li:nth-child(5) { --x: 44%; --on: 0.36; --under: 1.05; }
+    li:nth-child(6) { --x: 54%; --on: 0.46; --under: 1.17; }
   }
-  @media (max-width: 640px) { .areas li { grid-template-columns: 1fr; } }
+
+  /* The ridges draw themselves as you come down to them. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      li > :global(.slope) { animation: draw linear both; animation-timeline: view(); animation-range: entry 0% cover 42%; }
+    }
+  }
+  @keyframes draw { from { clip-path: inset(-20px 100% -40% 0); } to { clip-path: inset(-20px 0 -40% 0); } }
 </style>

@@ -43,26 +43,6 @@ if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
   );
 }
 
-/* ---- reveals: only for what is still below the fold ---- */
-if (!reduced.matches) {
-  const reveal = new IntersectionObserver(
-    (entries) => {
-      for (const { target, isIntersecting, boundingClientRect } of entries) {
-        // The first report for each element says where it is: hide it only if it
-        // is still further down the page.
-        if (!isIntersecting && boundingClientRect.top > 0) {
-          target.classList.add('is-waiting');
-          continue;
-        }
-        target.classList.remove('is-waiting');
-        reveal.unobserve(target);
-      }
-    },
-    { rootMargin: '0px 0px -8% 0px' },
-  );
-  document.querySelectorAll('[data-reveal]').forEach((el) => reveal.observe(el));
-}
-
 /* ---- pause control ---- */
 const button = document.querySelector<HTMLButtonElement>('[data-motion-toggle]');
 if (button) {

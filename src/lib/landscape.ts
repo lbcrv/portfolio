@@ -88,6 +88,22 @@ export function ranges(names: RangeName[], step = 1): Range[] {
   });
 }
 
+/** The box a slope is drawn in: full width, and as tall as the ridge is high. */
+export const slopeView = { width: 1280, height: 180 };
+
+/**
+ * Contours of the far range, mirrored so they fall from left to right. The page
+ * hangs its content on these below the hero.
+ *
+ * @param lines source contour and how far to push it down, in banner units
+ */
+export function slope(lines: { contour: number; shift?: number }[]): string[] {
+  const top = Math.min(...raw.far[lines[0].contour].points.map(([, y]) => y));
+  return lines.map(({ contour, shift = 0 }) =>
+    encode(raw.far[contour].points.map(([x, y]): Point => [1240 - x, y - top + shift]).reverse()),
+  );
+}
+
 /** Lattice mast standing on (0, 0): two legs, cross-bracing and an antenna. */
 export function mast(height: number, antenna: number, half: number): string {
   const at = (t: number) => half * (1 - t);
