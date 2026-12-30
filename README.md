@@ -1,6 +1,6 @@
 # Portfolio
 
-Personal site of Luis Enrique Bustamante. Static Astro site, deployed on Cloudflare Pages.
+Personal site of Luis Enrique Bustamante. Static Astro site, deployed as a Cloudflare Worker with static assets.
 
 ## Running it
 
@@ -12,11 +12,17 @@ npm run build    # output in dist/
 
 ## Editing
 
-- Projects: `src/data/projects.ts`. Screenshots live in `src/assets/shots/` and are converted to WebP at build time.
-- Intro, contact and "Currently building": `src/pages/index.astro`.
-- Styles: `src/styles/global.css`.
+- Case study: `src/components/CaseStudy.astro`.
+- Hero, About and Contact: `src/pages/index.astro`. Name, email and GitHub link: `src/data/site.ts`.
+- Colours, type and shared rules: `src/styles/global.css`. Everything else is styled in its component.
 
-The "Last push" date for each project is read from the GitHub API during the build. If the API is unreachable, the date is left out and the build still succeeds. Set `GITHUB_TOKEN` in the build environment to avoid rate limits.
+## The landscape
+
+`src/components/Landscape.astro` draws the mountains from the GitHub profile banner, kept in `src/assets/tegucigalpa.svg`. At build time `src/lib/landscape.ts` reads the contour lines out of that file, drops the parts hidden behind nearer ranges and writes them back in a compact form. Replace the SVG with a new export of the banner and the site follows.
+
+- `<Landscape />` is the full scene. `<Landscape variant="footer" />` is the mirrored, dimmer pair of ranges.
+- Movement is CSS on whole layers (transform and opacity), so nothing is repainted while it runs. `src/scripts/motion.ts` adds pointer parallax, reveals and the pause button, and stops the animation while a landscape is off screen.
+- With `prefers-reduced-motion`, everything stands still.
 
 ## Deploying on Cloudflare
 
@@ -25,6 +31,4 @@ Deployed as a static-assets Worker connected to this repo (Workers Builds). Ever
 - Build command: `npm run build`
 - Deploy command: `npx wrangler deploy` (config in `wrangler.jsonc`; the Worker name must match the Cloudflare project name)
 - Node version comes from `.node-version`.
-- Security headers and caching rules are in `public/_headers`. The Content-Security-Policy allows no inline code, so any future script, analytics or embed needs its source added there. On a custom domain, turn off Cloudflare's Email Address Obfuscation or allow its script, otherwise the email link breaks.
-
-Dates only refresh when the site is rebuilt. A Cloudflare deploy hook triggered by a daily GitHub Action would keep them current.
+- Security headers and caching rules are in `public/_headers`. The Content-Security-Policy allows no inline scripts or styles (including `style` attributes), so any future script, analytics or embed needs its source added there. On a custom domain, turn off Cloudflare's Email Address Obfuscation or allow its script, otherwise the email link breaks.

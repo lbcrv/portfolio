@@ -1,134 +1,131 @@
 ---
-import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import { projects } from '../data/projects';
-import { lastPush, formatDate, formatMonth } from '../lib/github';
-
-const email = 'luisenbcarva@gmail.com';
-const github = 'https://github.com/lbcrv';
-const pushes = await Promise.all(projects.map((p) => lastPush(p.repo)));
-const revised = formatDate(new Date());
+import CaseStudy from '../components/CaseStudy.astro';
+import Header from '../components/Header.astro';
+import Landscape from '../components/Landscape.astro';
+import { site } from '../data/site';
 ---
 
 <Base
-  title="Luis Enrique Bustamante / Junior full-stack developer"
-  description="Software engineering student in Honduras building web apps with TypeScript, React, Next.js and Node. Looking for an internship or junior role in web development."
+  title="Luis Enrique Bustamante / Full-stack developer"
+  description="Computer Engineering student in Tegucigalpa, Honduras, building web applications with an interest in backend systems and infrastructure. Open to internships and junior roles."
 >
-  <div class="grid-bg" aria-hidden="true"></div>
-  <a class="skip" href="#projects">Skip to projects</a>
-
-  <div class="sheet">
-  <header class="strip mono">
-    <span>LBCRV / FILE HN-0001</span>
-    <nav aria-label="Sections">
-      <a href="#projects">Projects</a>
-      <a href="#contact">Contact</a>
-    </nav>
-    <span class="hide-sm">REV {revised}</span>
-  </header>
+  <a class="skip" href="#work">Skip to work</a>
+  <Header />
 
   <main>
-    <section class="intro">
-      <div class="plate">
-        <div class="row">
-          <span class="k mono">Name</span>
-          <h1 class="v name">Luis Enrique Bustamante</h1>
-        </div>
-        <dl>
-          <div class="row"><dt class="k mono">Role</dt><dd class="v">Junior full-stack developer</dd></div>
-          <div class="row"><dt class="k mono">Study</dt><dd class="v">Software engineering student</dd></div>
-          <div class="row"><dt class="k mono">Stack</dt><dd class="v">TypeScript, React, Next.js, Node</dd></div>
-          <div class="row"><dt class="k mono">Based</dt><dd class="v">Honduras</dd></div>
-          <div class="row open"><dt class="k mono">Open to</dt><dd class="v">Internships and junior roles</dd></div>
-        </dl>
-      </div>
-
-      <div class="about">
-        <p class="lead">
-          I'm a software engineering student in Honduras, looking for an internship or junior role in web
-          development. I build web apps and finish them: three of the projects below are live with public code,
-          and the newest is a working demo.
+    <section class="hero" aria-labelledby="name">
+      <Landscape />
+      <div class="intro">
+        <h1 id="name">Luis Enrique</h1>
+        <p class="role">Full-stack developer</p>
+        <p class="place">Tegucigalpa, Honduras</p>
+        <p class="about-me">
+          I study Computer Engineering and build web applications. The backend, and the servers it runs
+          on, are the parts I enjoy most.
         </p>
-
-        <ul class="contact">
-          <li><a class="btn" href={`mailto:${email}`}>Email <span class="mono">{email}</span></a></li>
-          <li><a class="btn" href={github}>GitHub <span class="mono">github.com/lbcrv</span></a></li>
-        </ul>
+        <p class="links"><a href="#work">See my work</a><a href="#contact">Get in touch</a></p>
       </div>
     </section>
 
-    <section id="projects" class="projects" aria-labelledby="projects-h">
-      <div class="section-head mono">
-        <h2 id="projects-h">Projects</h2>
-        <span>{projects.length} on record</span>
-      </div>
-
-      {projects.map((p, i) => (
-        <article class="entry" aria-labelledby={`p-${p.repo}`}>
-          <p class="no mono" aria-hidden="true">{String(i + 1).padStart(3, '0')}</p>
-
-          <div class="body">
-            <div class="title-row">
-              <h3 id={`p-${p.repo}`}>{p.name}</h3>
-              <p class="meta mono"><span class="status">{p.status}</span></p>
-            </div>
-
-            <p class="summary">{p.summary}</p>
-
-            <div class="facts">
-              <div>
-                <h4 class="mono">Key decisions</h4>
-                <ul class="points">
-                  {p.points.map((pt) => <li>{pt}</li>)}
-                </ul>
-              </div>
-              <div>
-                <h4 class="mono">Stack</h4>
-                <p>{p.stack.join(', ')}</p>
-                <h4 class="mono">Languages</h4>
-                <p>{p.languages}</p>
-                {pushes[i] && (
-                  <>
-                    <h4 class="mono">Updated</h4>
-                    <p>{formatMonth(pushes[i])}</p>
-                  </>
-                )}
-              </div>
-            </div>
-
-            <p class="links">
-              <a class="btn" href={p.live}>{p.status === 'Demo' ? 'Open the demo' : 'Open live build'}</a>
-              {p.code === 'public' && <a class="btn" href={`${github}/${p.repo}`}>Source code</a>}
-            </p>
-            {p.code === 'private' && <p class="note">The code is private for now.</p>}
-          </div>
-
-          <figure class="shot">
-            <Image
-              src={p.image}
-              alt={p.alt}
-              widths={[480, 800, 1200]}
-              sizes="(max-width: 960px) 100vw, 40vw"
-              loading={i === 0 ? 'eager' : 'lazy'}
-            />
-          </figure>
-        </article>
-      ))}
+    <section id="work" class="section" aria-labelledby="work-h">
+      <h2 id="work-h" class="heading" data-reveal>Selected work</h2>
+      <CaseStudy />
     </section>
 
-    <section id="contact" class="closing" aria-labelledby="contact-h">
-      <h2 id="contact-h" class="mono">Contact</h2>
-      <p>
-        I'm looking for an internship or junior role in web development. Email me at{' '}
-        <a href={`mailto:${email}`}>{email}</a>, or read more of my code on{' '}
-        <a href={github}>GitHub</a>.
-      </p>
+    <section id="about" class="section about" aria-labelledby="about-h">
+      <h2 id="about-h" class="heading" data-reveal>About</h2>
+      <div>
+        <p class="lede" data-reveal>
+          I’m Luis Enrique Bustamante, a Computer Engineering student in Tegucigalpa, Honduras. I like
+          knowing how things work, all the way down.
+        </p>
+        <p class="body" data-reveal>
+          Computer hardware interests me as much as backend engineering and web development. To me they’re
+          the same subject seen from different heights.
+        </p>
+        <p class="body" data-reveal>
+          I’m open to internships and junior developer positions, in any industry.
+        </p>
+      </div>
     </section>
   </main>
 
-  <footer class="strip mono">
-    <span>END OF FILE</span>
-    <span>Built with Astro</span>
+  <footer id="contact" aria-labelledby="contact-h">
+    <Landscape variant="footer" />
+    <div class="closing">
+      <h2 id="contact-h" data-reveal>Let’s talk.</h2>
+      <ul data-reveal>
+        <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+        <li><a href={site.github}>github.com/lbcrv</a></li>
+      </ul>
+    </div>
+    <p class="colophon">
+      <span>{site.name}</span>
+      <button type="button" data-motion-toggle hidden>Pause motion</button>
+    </p>
   </footer>
-  </div>
 </Base>
+
+<style>
+  /* ---- hero ---- */
+  .hero {
+    --scene-h: max(100svh, 680px);
+    position: relative; min-height: var(--scene-h);
+    padding: clamp(136px, 17svh, 240px) var(--gutter) 0;
+  }
+  .intro { position: relative; }
+  h1 {
+    margin-left: -0.055em;
+    font-size: clamp(3.4rem, min(8.4vw, 15.5svh), 10.5rem); font-weight: 600;
+    line-height: 0.95; letter-spacing: -0.06em;
+  }
+  .role { margin-top: 0.42em; font-size: clamp(1.375rem, min(2.7vw, 5svh), 3.25rem); line-height: 1.15; letter-spacing: -0.035em; color: #aaaab0; }
+  .place {
+    margin-top: clamp(16px, 1.7vw, 28px);
+    font: 400 clamp(0.75rem, 0.95vw, 1rem)/1.4 var(--mono); letter-spacing: 0.3em; text-transform: uppercase; color: var(--muted);
+  }
+  .about-me { margin-top: clamp(24px, 4svh, 48px); max-width: 43ch; color: var(--muted); text-wrap: pretty; }
+  .links { display: flex; gap: 28px; margin-top: 14px; }
+  .links a { padding: 8px 0; }
+
+  /* ---- sections ---- */
+  .section { padding: var(--section) var(--gutter) 0; }
+  .heading { font-size: 0.9375rem; font-weight: 400; line-height: 1.6; color: var(--muted); }
+  #work { padding-top: clamp(80px, 9vw, 150px); }
+  #work .heading { margin-bottom: clamp(20px, 2.4vw, 36px); }
+
+  .about { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 32px; }
+  .about .heading { grid-column: 1 / 5; }
+  .about > div { grid-column: 5 / -1; }
+  .lede { max-width: 25ch; font-size: clamp(1.875rem, 4.2vw, 4.25rem); line-height: 1.14; letter-spacing: -0.04em; text-wrap: pretty; }
+  .body { max-width: 44ch; font-size: clamp(1.0625rem, 1.25vw, 1.25rem); color: var(--muted); }
+  .lede + .body { margin-top: clamp(32px, 3.4vw, 52px); }
+  .body + .body { margin-top: 1em; color: var(--fg); }
+
+  /* ---- contact ---- */
+  footer {
+    --scene-h: 620px;
+    position: relative; display: flex; flex-direction: column;
+    min-height: max(100svh, 700px); margin-top: calc(var(--section) * 0.5);
+    padding: calc(var(--section) * 0.5) var(--gutter) 0;
+  }
+  .closing { position: relative; }
+  footer h2 {
+    margin-left: -0.05em;
+    font-size: clamp(4rem, 14vw, 15rem); font-weight: 600; line-height: 0.92; letter-spacing: -0.045em;
+  }
+  footer ul { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 44px; margin-top: clamp(28px, 3.4vw, 56px); font-size: clamp(1.0625rem, 1.5vw, 1.5rem); letter-spacing: -0.02em; }
+  footer li a { display: inline-block; padding: 8px 0; }
+  .colophon {
+    position: relative; display: flex; justify-content: space-between; align-items: center;
+    margin-top: auto; padding: 24px 0; font-size: 0.875rem; color: var(--muted);
+  }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 10px 0; cursor: pointer; transition: color 0.25s; }
+  button:hover { color: var(--fg); }
+
+  @media (max-width: 1000px) {
+    .about { display: block; }
+    .about .heading { margin-bottom: 24px; }
+  }
+</style>

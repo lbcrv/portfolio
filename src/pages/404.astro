@@ -1,18 +1,24 @@
 ---
 import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Landscape from '../components/Landscape.astro';
 ---
 
 <Base title="Not found / Luis Enrique Bustamante" description="This page does not exist." noindex>
-  <div class="grid-bg" aria-hidden="true"></div>
-  <div class="sheet">
-    <header class="strip mono">
-      <span>LBCRV / FILE HN-0001</span>
-      <span>ERROR 404</span>
-    </header>
-    <main class="missing">
-      <p class="mono">No record found</p>
-      <h1>This page does not exist.</h1>
-      <p><a class="btn" href="/">Back to the portfolio</a></p>
-    </main>
-  </div>
+  <Header />
+  <main>
+    <Landscape variant="footer" />
+    <div class="message">
+      <h1>Page not found.</h1>
+      <p>There’s nothing at this address. <a href="/">Go to the home page</a></p>
+    </div>
+  </main>
 </Base>
+
+<style>
+  main { --scene-h: 620px; position: relative; min-height: max(100svh, 560px); padding: clamp(136px, 20svh, 240px) var(--gutter) 0; }
+  .message { position: relative; }
+  h1 { margin-left: -0.05em; font-size: clamp(3rem, 8vw, 8rem); font-weight: 600; line-height: 0.95; letter-spacing: -0.06em; }
+  p { margin-top: 28px; color: var(--muted); }
+  a { color: var(--fg); }
+</style>

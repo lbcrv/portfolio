@@ -1,0 +1,164 @@
+---
+// The mountain landscape from the GitHub profile banner. Decorative: hidden from
+// assistive technology, and everything in it moves on the compositor only.
+import Moon from './Moon.astro';
+import { mast, ranges, view, type RangeName } from '../lib/landscape';
+
+interface Props {
+  /** `hero` is the full scene; `footer` is a quieter, mirrored pair of ranges. */
+  variant?: 'hero' | 'footer';
+}
+
+const { variant = 'hero' } = Astro.props;
+const hero = variant === 'hero';
+const names: RangeName[] = hero ? ['far', 'mid', 'near'] : ['far', 'near'];
+const layers = ranges(names, hero ? 1 : 2);
+const viewBox = `${view.x} ${view.y} ${view.width} ${view.height}`;
+
+// Pointer parallax, in pixels at the edge of the screen. Nearer moves more.
+const depth: Record<RangeName, number> = { far: 5, mid: 10, near: 18 };
+
+// Positions from the banner, set 3 units into the ridge. The beacons in the stylesheet sit on the tips.
+const masts = [
+  { x: 1093, y: 139, d: mast(13, 19, 3.4) },
+  { x: 1117, y: 133, d: mast(32, 38, 4.6) },
+  { x: 1130, y: 133, d: mast(13, 19, 3.4) },
+];
+
+// [x %, y %, radius, opacity] of the sky. Kept clear of the headline.
+const stars = [
+  [4, 9, 0.6, 0.4], [13, 12, 0.8, 0.45], [22, 11, 0.5, 0.35], [31, 5, 0.6, 0.45], [39, 13, 0.8, 0.4],
+  [46, 7, 0.6, 0.5], [51, 22, 0.5, 0.4], [54, 38, 0.6, 0.35], [58, 11, 0.6, 0.5], [60, 30, 0.8, 0.5],
+  [64, 19, 0.5, 0.4], [66, 42, 0.5, 0.35], [69, 7, 0.8, 0.55], [71, 33, 0.6, 0.45], [75, 16, 0.6, 0.5],
+  [77, 27, 0.5, 0.4], [80, 6, 0.6, 0.45], [89, 11, 0.6, 0.5], [91, 31, 0.8, 0.45], [94, 21, 0.5, 0.45],
+  [97, 8, 0.7, 0.5], [98, 35, 0.5, 0.4],
+];
+---
+
+<div class:list={['landscape', variant]} data-landscape aria-hidden="true">
+  {hero && (
+    <div class="sky" data-depth="2">
+      <svg class="stars" width="100%" height="100%">
+        {stars.map(([x, y, r, o]) => (
+          <circle class:list={{ low: y > 14 && x < 85 }} cx={`${x}%`} cy={`${y}%`} r={r} fill-opacity={o} />
+        ))}
+      </svg>
+      {Array.from({ length: 9 }, () => <i class="twinkle" />)}
+      <Moon />
+    </div>
+  )}
+
+  <div class="stage">
+    {layers.map(({ name, mask, contours }) => (
+      <div class="range" data-depth={depth[name]}>
+        <div class:list={['swell', name]}>
+          <svg viewBox={viewBox} preserveAspectRatio="none" fill="none">
+            {hero && name === 'mid' && (
+              <g class="masts">
+                {masts.map(({ x, y, d }) => <path transform={`translate(${x} ${y})`} d={d} />)}
+              </g>
+            )}
+            <path class="mask" d={mask} />
+            {contours.map(({ d, opacity }) => <path stroke-opacity={opacity} d={d} />)}
+          </svg>
+          {hero && name === 'mid' && masts.map(() => <i class="beacon" />)}
+        </div>
+      </div>
+    ))}
+  </div>
+</div>
+
+<style>
+  .landscape { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  /* dissolve into the page */
+  .landscape::after {
+    content: ''; position: absolute; inset: auto 0 0; height: 30%;
+    background: linear-gradient(to top, var(--bg) 3%, rgb(3 3 4 / 0.72) 34%, rgb(3 3 4 / 0.28) 68%, transparent);
+  }
+
+  /* The stage keeps the banner's proportions. It is wider than the screen so the
+     edges never show while it moves, and it hangs from the right so the masts stay
+     in view when a narrow screen crops it. */
+  .stage {
+    --w: max(100vw + 96px, var(--scene-h) * 1.55);
+    position: absolute; right: -48px; bottom: auto;
+    width: var(--w); aspect-ratio: 1280 / 462;
+  }
+  /* sit on the bottom edge, but never climb into the upper part of the scene */
+  .hero .stage { top: max(100% - var(--w) * 0.361, 46%); }
+  .range { position: absolute; inset: 0; }
+  .swell { position: absolute; inset: 0; transform-origin: 50% 100%; will-change: transform; }
+
+  svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  path { stroke: #eeeef2; stroke-width: var(--contour, 1px); vector-effect: non-scaling-stroke; }
+  .mask { fill: var(--bg); stroke: none; }
+  .masts path { stroke: #a9a9ae; stroke-width: 0.8px; stroke-linejoin: round; }
+
+  /* ---- sky ---- */
+  .sky { position: absolute; inset: 0; }
+  .stars { position: absolute; inset: 0; fill: #fff; }
+  .twinkle {
+    position: absolute; width: 2px; height: 2px; border-radius: 50%;
+    background: #fff; opacity: 0.75;
+  }
+  .twinkle:nth-of-type(1) { left: 49%; top: 15%; }
+  .twinkle:nth-of-type(2) { left: 56%; top: 25%; }
+  .twinkle:nth-of-type(3) { left: 62%; top: 9%; }
+  .twinkle:nth-of-type(4) { left: 67%; top: 27%; }
+  .twinkle:nth-of-type(5) { left: 73%; top: 11%; }
+  .twinkle:nth-of-type(6) { left: 74%; top: 39%; }
+  .twinkle:nth-of-type(7) { left: 86%; top: 7%; }
+  .twinkle:nth-of-type(8) { left: 95%; top: 14%; }
+  .twinkle:nth-of-type(9) { left: 26%; top: 10%; }
+
+  /* ---- aviation lights, on the tips of the masts ---- */
+  .beacon {
+    position: absolute; width: 4px; height: 4px; margin: -2px 0 0 -2px; border-radius: 50%;
+    background: #ff5145; box-shadow: 0 0 8px 1px rgb(255 81 69 / 0.55); opacity: 0.85;
+  }
+  .beacon:nth-of-type(1) { left: 88.516%; top: 6.926%; }
+  .beacon:nth-of-type(2) { left: 90.391%; top: 1.515%; }
+  .beacon:nth-of-type(3) { left: 91.406%; top: 5.628%; }
+
+  /* ---- footer variation: mirrored, sparser, dimmer ---- */
+  .footer .stage { left: -48px; right: auto; top: max(100% - var(--w) * 0.361, 56%); transform: scaleX(-1); opacity: 0.55; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* Translate, scale and skew run on periods that never line up, so the ridges
+       lean, rise and settle instead of sliding back and forth as one sheet. */
+    .swell {
+      animation:
+        drift var(--t1) ease-in-out infinite alternate,
+        rise var(--t2) ease-in-out infinite alternate,
+        lean var(--t3) ease-in-out infinite alternate;
+    }
+    .far { --t1: 19s; --t2: 13s; --t3: 23s; --x: 12px; --y: 1.035; --k: 1.3deg; }
+    .mid { --t1: 23s; --t2: 17s; --t3: 14s; --x: -11px; --y: 1.028; --k: -1deg; }
+    .near { --t1: 16s; --t2: 11s; --t3: 19s; --x: 13px; --y: 1.045; --k: 1.4deg; }
+
+    .twinkle { animation: twinkle 5s ease-in-out infinite alternate; }
+    .twinkle:nth-of-type(3n + 1) { animation-duration: 3.7s; animation-delay: -2s; }
+    .twinkle:nth-of-type(3n + 2) { animation-duration: 6.1s; animation-delay: -5s; }
+    .twinkle:nth-of-type(4n) { animation-delay: -3.4s; }
+
+    .beacon { animation: beacon 3.8s infinite; }
+    .beacon:nth-of-type(1) { animation-delay: -1.1s; }
+    .beacon:nth-of-type(3) { animation-delay: -2.3s; }
+  }
+
+  @keyframes drift { from { translate: calc(var(--x) * -1) 0; } to { translate: var(--x) 0; } }
+  @keyframes rise { to { scale: 1 var(--y); } }
+  @keyframes lean { from { transform: skewX(calc(var(--k) * -1)); } to { transform: skewX(var(--k)); } }
+  @keyframes twinkle { to { opacity: 0.12; } }
+  @keyframes beacon { 0%, 62%, 100% { opacity: 0.12; } 78% { opacity: 1; } }
+
+  /* on narrow screens the headline takes that part of the sky */
+  @media (max-width: 1000px) {
+    .low, .twinkle:nth-of-type(1), .twinkle:nth-of-type(2), .twinkle:nth-of-type(4), .twinkle:nth-of-type(6) { display: none; }
+  }
+  /* and on phones the ridges always start below the hero copy */
+  @media (max-width: 760px) {
+    .hero .stage { top: max(100% - var(--w) * 0.361, 404px); }
+  }
+  @media (min-width: 1800px) { .landscape { --contour: 1.25px; } }
+</style>
